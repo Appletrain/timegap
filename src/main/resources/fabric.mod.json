@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "timegap",
+  "version": "1.0.0",
+  "name": "TimeGap",
+  "description": "时隙与刺玫角色附属包",
+  "authors": [
+    "Catmoon Train Team"
+  ],
+  "license": "GPL-3.0",
+  "environment": "*",
+  "mixins": [
+    "timegap.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "org.agmas.timegap.TimeGap"
+    ],
+    "cardinal-components": [
+      "org.agmas.timegap.cca.TimeGapComponents"
+    ],
+    "client": [
+      "org.agmas.timegap.TimeGapClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "starrailexpress": ">=4.0.0",
+    "cardinal-components-base": ">=6.0.0",
+    "cardinal-components-entity": ">=6.0.0"
+  },
+  "custom": {
+    "cardinal-components": [
+      "timegap:vendela_body",
+      "timegap:vendela_record",
+      "timegap:time_slot",
+      "timegap:anchor_reflect"
+    ]
+  }
+}

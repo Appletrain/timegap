@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "timegap:item/rewind_clock"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "timegap:active": 1.0
+      },
+      "model": "timegap:item/rewind_clock_on"
+    }
+  ]
+}

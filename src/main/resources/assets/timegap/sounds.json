@@ -1,0 +1,18 @@
+{
+  "item.anchor_activate": {
+    "sounds": [
+      {
+        "name": "timegap:item/anchor_activate",
+        "stream": false
+      }
+    ]
+  },
+  "item.anchor_ambient": {
+    "sounds": [
+      {
+        "name": "timegap:item/anchor_ambient",
+        "stream": false
+      }
+    ]
+  }
+}

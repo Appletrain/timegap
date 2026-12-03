@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "org.agmas.timegap.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerBodyInteractMixin",
+    "ThrowingKnifeGuardMixin",
+    "VendelaKnifeCooldownMixin"
+  ],
+  "client": [
+    "client.PlayerBodyGlowMixin",
+    "client.VendelaKnifeDropMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

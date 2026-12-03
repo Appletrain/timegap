@@ -1,0 +1,5 @@
+{
+  "item.timegap.rewind_clock.desc": "Time Slot item. Right-click to record positions of all players within 5 blocks for 10 seconds. Use again or die while active to rewind all recorded players (dead ones revive), then the holder becomes an amnesiac (inventory wiped). One-time consumable; disappears on trigger or timeout. Once per round, 500 coins.",
+  "item.timegap.anchor.desc": "Vendela item. Records positions of all players within 10 blocks on purchase. Pair with Hourglass.",
+  "item.timegap.hourglass.desc": "Vendela item. Rewind to the Anchor's recorded position and spawn projections at other recorded players for 15 seconds. Projections vanish on damage and record Vendela's knife, throwing knife and gun hits. Damage settles when duration ends or Vendela dies; Vendela becomes an amnesiac 10s after settling."
+}
