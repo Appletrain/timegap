@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import org.agmas.timegap.init.ModItems;
 import org.agmas.timegap.cca.TimeGapComponents;
 import org.agmas.timegap.cca.VendelaBodyComponent;
+import org.agmas.timegap.logic.VendelaCheck;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -30,7 +31,7 @@ public abstract class PlayerBodyInteractMixin {
             return;
         }
         VendelaBodyComponent comp = TimeGapComponents.getVendelaBody((PlayerBodyEntity) (Object) this);
-        if (comp == null || !comp.isGlowingFor(sp.getUUID())) {
+        if (comp == null || !comp.isGlowingFor(sp.getUUID()) || !VendelaCheck.isVendela(sp)) {
             return;
         }
         if (!comp.tryLoot()) {

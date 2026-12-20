@@ -6,6 +6,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.agmas.timegap.cca.TimeGapComponents;
 import org.agmas.timegap.cca.VendelaBodyComponent;
+import io.wifi.starrailexpress.client.SREClient;
+import org.agmas.timegap.game.roles.killer.VendelaRole;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -47,6 +49,7 @@ public abstract class PlayerBodyGlowMixin {
             return false;
         }
         VendelaBodyComponent comp = TimeGapComponents.getVendelaBody(body);
-        return comp != null && comp.isGlowingFor(viewer.getUUID());
+        return comp != null && comp.isGlowingFor(viewer.getUUID())
+                && SREClient.isRole(VendelaRole.VENDELA);
     }
 }

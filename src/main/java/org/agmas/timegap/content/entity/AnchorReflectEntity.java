@@ -17,6 +17,7 @@ import io.wifi.starrailexpress.game.GameUtils;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.ResourceLocation;
 import org.agmas.timegap.net.AnchorAmbientPayload;
+import org.agmas.timegap.logic.VendelaCheck;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -86,7 +87,7 @@ public class AnchorReflectEntity extends PuppeteerBodyEntity {
         if (source.getDirectEntity() instanceof ThrowingKnifeEntity knife
                 && knife.getOwner() instanceof Player p) {
             knifeKiller = p;
-            reflect = p.getUUID().equals(this.creatorUuid);
+            reflect = VendelaCheck.isVendela(p);
         }
         if (reflect) {
             Optional<UUID> oid = this.getOwnerUuid();
@@ -108,7 +109,7 @@ public class AnchorReflectEntity extends PuppeteerBodyEntity {
             return false;
         }
         LOGGER.info("Reflect playerHurt: by={} reason={}", player, deathReason);
-        boolean reflect = player != null && player.getUUID().equals(this.creatorUuid);
+        boolean reflect = VendelaCheck.isVendela(player);
         if (reflect) {
             Optional<UUID> oid = this.getOwnerUuid();
             if (oid.isPresent() && this.level() instanceof ServerLevel sl) {

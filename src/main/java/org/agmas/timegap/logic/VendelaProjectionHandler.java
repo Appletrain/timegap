@@ -30,7 +30,6 @@ import java.util.UUID;
  * 刺玫投影会话。
  * 时之沙使用后生成投影，持续 15 秒；期间只记「谁被刺玫打中」，
  * 到点或刺玫死亡时统一结算：被刺玫打中的玩家直接以巫毒伤害死亡。
- * 无论是否真的杀到人，结算后 10 秒刺玫都变成失忆患者。
  */
 public final class VendelaProjectionHandler {
 
@@ -38,11 +37,8 @@ public final class VendelaProjectionHandler {
     public static final int DURATION_TICKS = 300;
     // anchor_ambient.ogg 时长 5.799 秒（48kHz, granule 278374），按此对齐避免叠音
     public static final int SOUND_INTERVAL = 116;
-    /** 结算后，刺玫变失忆患者的延迟（无论是否杀到人） */
-    public static final int AMNESIAC_DELAY_TICKS = 200;
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    private static final Map<UUID, Integer> PENDING_AMNESIAC = new HashMap<>();
 
     private VendelaProjectionHandler() {
     }
@@ -106,7 +102,7 @@ public final class VendelaProjectionHandler {
         return s.projections.size();
     }
 
-    /** 结算并清理：被刺玫打中的玩家以巫毒伤害死亡；结算即开始失忆倒计时 */
+    /** 结算并清理：被刺玫打中的玩家以巫毒伤害死亡 */
     public static void settle(UUID creatorUuid) {
         Session s = creatorUuid == null ? null : SESSIONS.remove(creatorUuid);
         if (s == null || s.settled) {
@@ -130,11 +126,6 @@ public final class VendelaProjectionHandler {
             GameUtils.forceKillPlayer(victim, true, null, Noellesroles.id("voodoo"));
             killed++;
         }
-        ServerPlayer creator = s.level.getServer().getPlayerList().getPlayer(s.creator);
-        if (creator != null) {
-            PENDING_AMNESIAC.put(s.creator, AMNESIAC_DELAY_TICKS);
-            LOGGER.info("Amnesiac countdown started for {} (killed {} targets)", creator.getName().getString(), killed);
-        }
         LOGGER.info("Projection session settled: {} targets killed", killed);
     }
 
@@ -150,7 +141,6 @@ public final class VendelaProjectionHandler {
                 proj.discard();
             }
         }
-        PENDING_AMNESIAC.remove(creatorUuid);
     }
 
     /** 清空背包并变成失忆患者（失忆患者无初始物品，不补发） */
@@ -171,38 +161,11 @@ public final class VendelaProjectionHandler {
         LOGGER.info("Became amnesiac: {}", p.getName().getString());
     }
 
-    private static void tickPendingAmnesiac(MinecraftServer server) {
-        if (PENDING_AMNESIAC.isEmpty()) {
-            return;
-        }
-        for (UUID id : new ArrayList<>(PENDING_AMNESIAC.keySet())) {
-            int left = PENDING_AMNESIAC.get(id) - 1;
-            if (left > 0) {
-                PENDING_AMNESIAC.put(id, left);
-                continue;
-            }
-            PENDING_AMNESIAC.remove(id);
-            ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p == null) {
-                continue;
-            }
-            SREGameWorldComponent game = SREGameWorldComponent.KEY.get(p.level());
-            if (game != null && !game.isRunning()) {
-                continue;
-            }
-            if (!GameUtils.isPlayerAliveAndSurvival(p)) {
-                continue;
-            }
-            becomeAmnesiac(p);
-        }
-    }
-
     /** 新一局开始：清空所有会话与所有在线玩家的位置记录 */
     public static void resetOnGameStart(ServerLevel level) {
         for (UUID id : new ArrayList<>(SESSIONS.keySet())) {
             clearOnly(id);
         }
-        PENDING_AMNESIAC.clear();
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             VendelaRecordComponent c = org.agmas.timegap.cca.TimeGapComponents.getRecord(p);
             if (c != null) {
@@ -216,7 +179,6 @@ public final class VendelaProjectionHandler {
         for (UUID id : new ArrayList<>(SESSIONS.keySet())) {
             clearOnly(id);
         }
-        PENDING_AMNESIAC.clear();
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             VendelaRecordComponent c = org.agmas.timegap.cca.TimeGapComponents.getRecord(p);
             if (c != null) {
@@ -230,7 +192,6 @@ public final class VendelaProjectionHandler {
         io.wifi.starrailexpress.event.OnGameInitialized.EVENT.register(VendelaProjectionHandler::resetOnGameStart);
         io.wifi.starrailexpress.event.OnGameEnd.EVENT.register(VendelaProjectionHandler::resetOnGameEnd);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            tickPendingAmnesiac(server);
             if (SESSIONS.isEmpty()) {
                 return;
             }

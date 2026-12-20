@@ -12,6 +12,7 @@ import org.agmas.noellesroles.content.entity.PuppeteerBodyEntity;
 import org.agmas.noellesroles.content.entity.ThrowingKnifeEntity;
 import org.agmas.timegap.init.ModSounds;
 import org.agmas.timegap.logic.VendelaProjectionHandler;
+import org.agmas.timegap.logic.VendelaCheck;
 
 import java.util.UUID;
 
@@ -72,7 +73,7 @@ public class VendelaProjectionEntity extends PuppeteerBodyEntity {
         boolean counted = false;
         if (source.getDirectEntity() instanceof ThrowingKnifeEntity knife) {
             Entity knifeOwner = knife.getOwner();
-            counted = knifeOwner != null && knifeOwner.getUUID().equals(this.creatorUuid);
+            counted = knifeOwner instanceof Player knifePlayer && VendelaCheck.isVendela(knifePlayer);
         }
         VendelaProjectionHandler.mark(this.creatorUuid, this.getOwnerUuid().orElse(null), counted);
         this.discard();
@@ -84,8 +85,7 @@ public class VendelaProjectionEntity extends PuppeteerBodyEntity {
         if (this.level().isClientSide()) {
             return false;
         }
-        boolean counted = player != null
-                && player.getUUID().equals(this.creatorUuid);
+        boolean counted = VendelaCheck.isVendela(player);
         VendelaProjectionHandler.mark(this.creatorUuid, this.getOwnerUuid().orElse(null), counted);
         this.discard();
         return true;

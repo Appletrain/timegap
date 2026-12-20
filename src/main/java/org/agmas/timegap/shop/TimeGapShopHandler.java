@@ -134,8 +134,9 @@ public class TimeGapShopHandler {
                     setFailedMessage(Component.translatable("message.timegap.vendela.norecord"));
                     return false;
                 }
-                // 门禁：每局只能用一次。不能靠「结算后变失忆」偶然锁住，
-                // 否则打空那一次不变失忆时就能无限连买，而第二次会提前处决上一轮的受害者
+                // 门禁：每局只能用一次，靠本组件自己的标记锁住。
+                // 不要依赖别的机制顺手挡——那层一改，这里就会漏成无限连买，
+                // 而第二次买会提前处决上一轮的受害者。
                 if (comp.isHourglassUsed()) {
                     setFailedMessage(Component.translatable("message.timegap.vendela.hourglassused"));
                     return false;
