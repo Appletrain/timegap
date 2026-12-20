@@ -32,7 +32,7 @@ public class VendelaRole extends NormalRole {
     }
 
     static {
-        VENDELA = TMMRoles.registerRole(new VendelaRole(
+        VENDELA = new VendelaRole(
                 VENDELA_ID,
                 VENDELA_COLOR,
                 false,          // isInnocent — 非平民
@@ -40,7 +40,7 @@ public class VendelaRole extends NormalRole {
                 SRERole.MoodType.FAKE,
                 Integer.MAX_VALUE,
                 true
-        ).setComponentKey(TimeGapComponents.VENDELA_RECORD_KEY))
+        ).setComponentKey(TimeGapComponents.VENDELA_RECORD_KEY)
                 .setCanSeeCoin(true)
                 .setOccupiedRoleCount(1)
                 .setCanBeRandomedByOtherRoles(false)

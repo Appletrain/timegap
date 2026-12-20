@@ -257,7 +257,7 @@ public class VendelaKnifeEntity extends AbstractArrow {
         // 傀儡不是玩家，走它自己的 playerHurt 入口；这条不经过 SRE 的玩家击杀链
         if (hitEntity instanceof PuppeteerBodyEntity puppet) {
             if (owner != null && !this.level().isClientSide) {
-                puppet.playerHurt(owner, GameConstants.DeathReasons.THROWING_KNIFE_HIT);
+                puppet.playerHurt(owner, org.agmas.timegap.logic.VendelaCheck.THROWING_KNIFE_HIT);
                 this.remove(RemovalReason.KILLED);
             }
             return;
@@ -271,7 +271,7 @@ public class VendelaKnifeEntity extends AbstractArrow {
                 serverLevel.players().forEach(player -> serverLevel.playSound(player, location.x, location.y,
                         location.z, SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 1.0f));
                 // 用原版飞刀的死亡原因：误杀惩罚只在白名单内结算，自定义 id 会被第一道门挡掉
-                ResourceLocation deathReason = GameConstants.DeathReasons.THROWING_KNIFE_HIT;
+                ResourceLocation deathReason = org.agmas.timegap.logic.VendelaCheck.THROWING_KNIFE_HIT;
                 ServerPlayer killer = owner instanceof ServerPlayer sp ? sp : null;
                 GameUtils.killPlayer(serverPlayer, true, killer, deathReason);
                 // 刺玫投掷杀人有自定义结算（VendelaKnifeHandler 会清冷却），其余人按原版飞刀进冷却

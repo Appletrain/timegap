@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.agmas.noellesroles.Noellesroles;
-import org.agmas.noellesroles.init.ModEntities;
 import org.agmas.noellesroles.utils.RoleUtils;
 import org.agmas.timegap.cca.VendelaRecordComponent;
 import org.agmas.timegap.content.entity.VendelaProjectionEntity;
@@ -88,7 +87,7 @@ public final class VendelaProjectionHandler {
             if (target == null || !GameUtils.isPlayerAliveAndSurvival(target)) {
                 continue;
             }
-            VendelaProjectionEntity proj = new VendelaProjectionEntity(ModEntities.PUPPETEER_BODY, level);
+            VendelaProjectionEntity proj = new VendelaProjectionEntity(VendelaCheck.puppeteerBodyType(), level);
             proj.setPos(snap.x(), snap.y(), snap.z());
             proj.setYRot(snap.yaw());
             proj.setOwner(target);

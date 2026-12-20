@@ -1,0 +1,10 @@
+{
+  "theme": {
+    "primary_color": "#8CD2DC"
+  },
+  "localization": {
+    "name_key": "role.timegap.time_slot.name",
+    "intro_key": "role.timegap.time_slot.intro",
+    "announcement_key": "announcement.sre.role.timegap.time_slot"
+  }
+}

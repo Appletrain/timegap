@@ -37,7 +37,7 @@ public class TimeGapShopHandler {
         List<ShopEntry> entries = new ArrayList<>();
 
         // 刀 105 —— 保留首购半价与耐久替换语义
-        entries.add(new KillerKnifeShopEntry(TMMItems.KNIFE.getDefaultInstance(), 105) {
+        entries.add(new KillerKnifeShopEntry(105) {
             @Override
             public boolean canBuy(Player player) {
                 final var inventory = player.getInventory();

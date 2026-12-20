@@ -1,9 +1,18 @@
 package org.agmas.timegap.logic;
 
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
+import io.wifi.starrailexpress.contract.combat.ItemCooldownModifierApi;
+import io.wifi.starrailexpress.contract.combat.WeaponCombatEvents;
+import io.wifi.starrailexpress.content.entity.PlayerBodyEntity;
 import io.wifi.starrailexpress.event.OnDeathWithBody;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import org.agmas.noellesroles.content.entity.PuppeteerBodyEntity;
 import org.agmas.timegap.TimeGap;
 import org.agmas.timegap.cca.TimeGapComponents;
 import org.agmas.timegap.cca.VendelaBodyComponent;
@@ -19,6 +28,41 @@ import org.agmas.timegap.init.ModItems;
 public class VendelaKnifeHandler {
 
     public static void init() {
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClientSide() || !(player instanceof ServerPlayer sp) || !(entity instanceof PlayerBodyEntity body)) {
+                return InteractionResult.PASS;
+            }
+            VendelaBodyComponent comp = TimeGapComponents.getVendelaBody(body);
+            if (comp == null || !comp.isGlowingFor(sp.getUUID()) || !VendelaCheck.isVendela(sp)) {
+                return InteractionResult.PASS;
+            }
+            if (!comp.tryLoot()) {
+                return InteractionResult.PASS;
+            }
+            ItemStack knife = ModItems.VENDELA_KNIFE.getDefaultInstance();
+            if (!sp.getInventory().add(knife)) {
+                sp.drop(knife, false);
+            }
+            sp.displayClientMessage(Component.translatable("message.timegap.vendela.looted"), true);
+            return InteractionResult.SUCCESS;
+        });
+
+        ItemCooldownModifierApi.KNIFE_COOLDOWN_TARGET.register((player, weapon, current) ->
+                weapon.is(ModItems.VENDELA_KNIFE) ? ModItems.VENDELA_KNIFE : current);
+
+        WeaponCombatEvents.BEFORE_MELEE_COMBAT.register(WeaponCombatEvents.PHASE_SECURITY_GUARD, (ctx, current) -> {
+            if (ctx.actionKind() == WeaponCombatEvents.MeleeActionKind.KNIFE_STAB
+                    && ctx.weaponStack().is(ModItems.VENDELA_KNIFE)
+                    && ctx.target() instanceof PuppeteerBodyEntity body
+                    && !body.isRemoved()
+                    && body.distanceTo(ctx.attacker()) <= 4.25
+                    && ctx.attacker().hasLineOfSight(body)
+                    && !ctx.attacker().isCreative()) {
+                ctx.attacker().getCooldowns().addCooldown(ModItems.VENDELA_KNIFE, ctx.baseCooldownTicks());
+            }
+            return current;
+        });
+
         OnDeathWithBody.EVENT.register((victim, killer, deathReason, body) -> {
             if (killer == null || body == null || deathReason == null) {
                 return;

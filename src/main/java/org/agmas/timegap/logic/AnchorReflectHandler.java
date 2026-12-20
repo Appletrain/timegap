@@ -9,7 +9,6 @@ import org.agmas.timegap.cca.AnchorReflectComponent;
 import org.agmas.timegap.cca.TimeGapComponents;
 import org.agmas.timegap.content.entity.AnchorReflectEntity;
 import org.agmas.timegap.game.roles.killer.VendelaRole;
-import org.agmas.noellesroles.init.ModEntities;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.game.GameUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -130,7 +129,7 @@ public final class AnchorReflectHandler {
 
     private static void spawnProjector(ServerPlayer vendela, ServerPlayer target, AnchorReflectComponent comp) {
         ServerLevel level = vendela.serverLevel();
-        AnchorReflectEntity proj = new AnchorReflectEntity(ModEntities.PUPPETEER_BODY, level);
+        AnchorReflectEntity proj = new AnchorReflectEntity(VendelaCheck.puppeteerBodyType(), level);
         proj.setPos(comp.getAx(), comp.getAy(), comp.getAz());
         proj.setYRot(0.0f);
         proj.setOwner(target);

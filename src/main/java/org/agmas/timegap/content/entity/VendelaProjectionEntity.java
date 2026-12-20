@@ -7,9 +7,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import org.agmas.noellesroles.content.entity.PuppeteerBodyEntity;
-import org.agmas.noellesroles.content.entity.ThrowingKnifeEntity;
 import org.agmas.timegap.init.ModSounds;
 import org.agmas.timegap.logic.VendelaProjectionHandler;
 import org.agmas.timegap.logic.VendelaCheck;
@@ -71,7 +71,7 @@ public class VendelaProjectionEntity extends PuppeteerBodyEntity {
             return false;
         }
         boolean counted = false;
-        if (source.getDirectEntity() instanceof ThrowingKnifeEntity knife) {
+        if (source.getDirectEntity() instanceof Projectile knife && VendelaCheck.isThrowingKnife(knife)) {
             Entity knifeOwner = knife.getOwner();
             counted = knifeOwner instanceof Player knifePlayer && VendelaCheck.isVendela(knifePlayer);
         }

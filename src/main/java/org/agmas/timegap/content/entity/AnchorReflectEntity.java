@@ -7,9 +7,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import org.agmas.noellesroles.content.entity.PuppeteerBodyEntity;
-import org.agmas.noellesroles.content.entity.ThrowingKnifeEntity;
 import io.wifi.starrailexpress.game.GameConstants;
 import io.wifi.starrailexpress.index.TMMItems;
 import org.agmas.noellesroles.init.ModItems;
@@ -84,7 +84,8 @@ public class AnchorReflectEntity extends PuppeteerBodyEntity {
         LOGGER.info("Reflect hurt: src={} direct={} amt={}", source, source.getDirectEntity(), amount);
         boolean reflect = false;
         Player knifeKiller = null;
-        if (source.getDirectEntity() instanceof ThrowingKnifeEntity knife
+        if (source.getDirectEntity() instanceof Projectile knife
+                && VendelaCheck.isThrowingKnife(knife)
                 && knife.getOwner() instanceof Player p) {
             knifeKiller = p;
             reflect = VendelaCheck.isVendela(p);
@@ -94,7 +95,7 @@ public class AnchorReflectEntity extends PuppeteerBodyEntity {
             if (oid.isPresent() && this.level() instanceof ServerLevel sl) {
                 ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(oid.get());
                 if (owner != null && owner.isAlive()) {
-                    GameUtils.killPlayer(owner, true, knifeKiller, GameConstants.DeathReasons.THROWING_KNIFE_HIT);
+                    GameUtils.killPlayer(owner, true, knifeKiller, VendelaCheck.THROWING_KNIFE_HIT);
                 }
             }
         }

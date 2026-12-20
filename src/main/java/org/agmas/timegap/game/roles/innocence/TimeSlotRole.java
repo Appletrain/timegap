@@ -32,7 +32,7 @@ public class TimeSlotRole extends NormalRole {
     }
 
     static {
-        TIME_SLOT = TMMRoles.registerRole(new TimeSlotRole(
+        TIME_SLOT = new TimeSlotRole(
                 TIME_SLOT_ID,
                 TIME_SLOT_COLOR,
                 true,           // isInnocent — 平民
@@ -40,7 +40,7 @@ public class TimeSlotRole extends NormalRole {
                 SRERole.MoodType.REAL,
                 TMMRoles.CIVILIAN.getMaxSprintTime(),
                 false
-        ).setComponentKey(TimeGapComponents.TIME_SLOT_KEY))
+        ).setComponentKey(TimeGapComponents.TIME_SLOT_KEY)
                 .setCanSeeCoin(true)
                 .setOccupiedRoleCount(1)
                 .setCanBeRandomedByOtherRoles(false)

@@ -1,0 +1,40 @@
+{
+  "faction": "starrailexpress:killer",
+  "spawn": {
+    "max_count": 1
+  },
+  "components": {
+    "starrailexpress:shop_catalog": {
+      "entries": [
+        {
+          "item": "trainmurdermystery:knife",
+          "cost": 105
+        },
+        {
+          "item": "trainmurdermystery:lockpick",
+          "cost": 80
+        },
+        {
+          "item": "timegap:vendela_knife",
+          "cost": 150
+        },
+        {
+          "item": "trainmurdermystery:blackout",
+          "cost": 100
+        },
+        {
+          "item": "trainmurdermystery:psycho_mode",
+          "cost": 500
+        },
+        {
+          "item": "timegap:anchor",
+          "cost": 100
+        },
+        {
+          "item": "timegap:hourglass",
+          "cost": 400
+        }
+      ]
+    }
+  }
+}

@@ -32,5 +32,11 @@
   "item.timegap.anchor.desc": "购买即记录以使用者为中心 10 格内所有玩家的坐标。配合时之沙使用：使用时之沙后回到记录位置，并在其他被记录玩家坐标生成投影。",
   "item.timegap.hourglass.desc": "回到信标记录的位置，并在记录的其他玩家坐标生成投影，持续 15 秒。投影受到伤害会消失，并记录来自刺玫的刀、飞刀、枪伤。时之沙持续时间结束或刺玫死亡后结算伤害，结算后刺玫在 10 秒后变成失忆。",
   "item.timegap.vendela_knife": "悬念",
-  "item.timegap.vendela_knife.desc": "按Q投掷，可以反弹三次。"
+  "item.timegap.vendela_knife.desc": "按Q投掷，可以反弹三次。",
+  "role.timegap.time_slot.name": "时隙",
+  "role.timegap.time_slot.intro": "受到致死伤害时回到5秒前位置，冷却150秒。",
+  "announcement.sre.role.timegap.time_slot": "时隙",
+  "role.timegap.vendela.name": "刺玫",
+  "role.timegap.vendela.intro": "让过去替你动手。",
+  "announcement.sre.role.timegap.vendela": "刺玫"
 }

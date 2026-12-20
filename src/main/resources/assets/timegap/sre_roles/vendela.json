@@ -1,0 +1,10 @@
+{
+  "theme": {
+    "primary_color": "#463C78"
+  },
+  "localization": {
+    "name_key": "role.timegap.vendela.name",
+    "intro_key": "role.timegap.vendela.intro",
+    "announcement_key": "announcement.sre.role.timegap.vendela"
+  }
+}
