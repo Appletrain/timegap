@@ -3,7 +3,6 @@ package org.agmas.timegap.content.item;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.content.entity.PlayerBodyEntity;
 import io.wifi.starrailexpress.contract.match.MatchCheckpointApi;
-import io.wifi.starrailexpress.event.AfterShieldAllowPlayerDeath;
 import io.wifi.starrailexpress.event.AfterShieldAllowPlayerDeathWithKiller;
 import io.wifi.starrailexpress.event.OnDeathWithBody;
 import io.wifi.starrailexpress.event.OnGameEnd;
@@ -257,7 +256,6 @@ public class RewindClockItem extends Item {
     }
 
     public static void init() {
-        AfterShieldAllowPlayerDeath.EVENT.register(RewindClockItem::onHolderDeath);
         // 死亡掉落白名单：SRE 默认只掉左轮等特定物品，倒走表需显式声明可掉落
         ShouldDropOnDeath.EVENT.register(stack -> stack.getItem() instanceof RewindClockItem);
         // SRE 死亡流程先复制背包进尸体容器、后才执行掉落置空，

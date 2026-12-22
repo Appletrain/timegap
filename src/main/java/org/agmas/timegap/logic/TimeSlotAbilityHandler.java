@@ -4,9 +4,10 @@ import io.wifi.starrailexpress.api.RoleSkill;
 import io.wifi.starrailexpress.api.SRERole;
 import io.wifi.starrailexpress.cca.SREAbilityPlayerComponent;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
-import io.wifi.starrailexpress.event.AfterShieldAllowPlayerDeath;
 import io.wifi.starrailexpress.event.AfterShieldAllowPlayerDeathWithKiller;
+import io.wifi.starrailexpress.event.OnGameEnd;
 import io.wifi.starrailexpress.event.OnGameInitialized;
+import io.wifi.starrailexpress.event.OnPlayerDeath;
 import io.wifi.starrailexpress.game.GameUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
@@ -45,7 +46,7 @@ public class TimeSlotAbilityHandler {
     private static final ResourceLocation SKILL_ID = TimeGap.id("time_slot_rewind");
 
     /** 一次缓刑记录：killerId 为 null 表示无伤害来源 */
-    private record Pending(UUID victimId, UUID killerId, ResourceLocation reason, long expireTick) {}
+    private record Pending(UUID victimId, UUID killerId, ResourceLocation reason, long startTick, long expireTick) {}
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
@@ -57,9 +58,12 @@ public class TimeSlotAbilityHandler {
                 .build();
         RoleSkill.register(TimeSlotRole.TIME_SLOT, def);
 
-        AfterShieldAllowPlayerDeath.EVENT.register(TimeSlotAbilityHandler::onLethalNoKiller);
+        // SRE 的 GameMode.killPlayer 无论 killer 是否为 null 都会触发 AfterShieldAllowPlayerDeathWithKiller；
+        // 不可同时注册无 killer 的 AfterShieldAllowPlayerDeath，否则它会抢先以 killer=null 拦下有凶手的击杀。
         AfterShieldAllowPlayerDeathWithKiller.EVENT.register(TimeSlotAbilityHandler::onLethal);
+        OnPlayerDeath.EVENT.register((victim, reason) -> onPlayerDied(victim));
         OnGameInitialized.EVENT.register(TimeSlotAbilityHandler::onGameInitialized);
+        OnGameEnd.EVENT.register((level, game) -> PENDING.clear());
         ServerTickEvents.END_SERVER_TICK.register(TimeSlotAbilityHandler::tick);
         LOGGER.info("TimeSlot abilities registered");
     }
@@ -77,11 +81,6 @@ public class TimeSlotAbilityHandler {
         return ok; // false 不进冷却
     }
 
-    /** 被动：无来源版本（摔死、中毒、自杀式惩罚等） */
-    private static boolean onLethalNoKiller(Player victim, ResourceLocation reason) {
-        return onLethal(victim, null, reason);
-    }
-
     /** 被动：致死伤害时回溯、拦下死亡并进入缓刑。返回 true 表示放行（正常死亡） */
     private static boolean onLethal(Player victim, Player killer, ResourceLocation reason) {
         if (!(victim instanceof ServerPlayer sp)) return true;
@@ -91,21 +90,48 @@ public class TimeSlotAbilityHandler {
         if (role == null || !TimeSlotRole.TIME_SLOT_ID.equals(role.identifier())) return true;
         SREAbilityPlayerComponent ability = SREAbilityPlayerComponent.KEY.get(sp);
         if (ability == null) return true;
-        if (PENDING.containsKey(sp.getUUID())) return true; // 缓刑中再次致死：直接死，不再回溯
+        MinecraftServer server = sp.level().getServer();
+        long now = server != null ? server.getTickCount() : 0L;
+        Pending existing = PENDING.get(sp.getUUID());
+        if (existing != null) {
+            // 同一 tick 嵌套重入（如中毒与攻击同步嵌套结算）不直接穿透刚开启的缓刑；后续 tick 再受致命伤则正常死亡
+            if (existing.startTick() == now) {
+                return false;
+            }
+            return true;
+        }
         if (!ability.canUseSkill(SKILL_ID)) return true; // 冷却中，正常死亡
         TimeSlotComponent comp = TimeGapComponents.getTimeSlot(sp);
         if (comp == null) return true;
         if (!comp.rewind()) return true;
         ability.setSkillCooldown(SKILL_ID, COOLDOWN_TICKS);
-        MinecraftServer server = sp.level().getServer();
+        UUID killerId = (killer != null && !killer.getUUID().equals(sp.getUUID())) ? killer.getUUID() : null;
+        if (killerId != null && !GameUtils.isPlayerAliveAndSurvival(killer)) {
+            LOGGER.info("TimeSlot grace immediately survived for {} (killer {} already eliminated)",
+                    sp.getGameProfile().getName(), killer.getGameProfile().getName());
+            return false;
+        }
         if (server != null) {
             PENDING.put(sp.getUUID(), new Pending(sp.getUUID(),
-                    killer == null ? null : killer.getUUID(), reason,
-                    server.getTickCount() + GRACE_TICKS));
+                    killerId, reason, now, now + GRACE_TICKS));
         }
         LOGGER.info("TimeSlot grace started for {} (killer={})", sp.getGameProfile().getName(),
-                killer == null ? "none" : killer.getGameProfile().getName());
+                killerId == null ? "none" : killer.getGameProfile().getName());
         return false; // 取消死亡
+    }
+
+    /** 缓刑期间伤害来源一旦死亡，立即解除对应时隙玩家的缓刑（避免同 tick 即时复活漏判） */
+    private static void onPlayerDied(Player deadPlayer) {
+        if (deadPlayer == null || PENDING.isEmpty()) return;
+        UUID deadId = deadPlayer.getUUID();
+        Iterator<Pending> it = PENDING.values().iterator();
+        while (it.hasNext()) {
+            Pending p = it.next();
+            if (deadId.equals(p.killerId())) {
+                it.remove();
+                LOGGER.info("TimeSlot grace survived immediately for {} (killer {} died)", p.victimId(), deadId);
+            }
+        }
     }
 
     /** 每 tick 检查缓刑名单 */
