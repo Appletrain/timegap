@@ -67,9 +67,10 @@ public class TimeGapClient implements RoleClientBootstrap {
                 if (!client.player.getMainHandItem().is(ModItems.VENDELA_KNIFE)) {
                     return false;
                 }
-                if (action == KeyAction.CLICK) {
-                    ClientPlayNetworking.send(new ThrowVendelaKnifePayload());
+                if (action != KeyAction.CLICK) {
+                    return false;
                 }
+                ClientPlayNetworking.send(new ThrowVendelaKnifePayload());
                 return true;
             }
         });

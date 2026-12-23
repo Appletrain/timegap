@@ -14,7 +14,7 @@ public class ModItems {
     public static final HourglassItem HOURGLASS = new HourglassItem(new Item.Properties().stacksTo(1));
     public static final RewindClockItem REWIND_CLOCK = new RewindClockItem(new Item.Properties().stacksTo(1));
     /** 刺玫专属飞刀：独立物品与实体，渲染可换模型 */
-    public static final VendelaKnifeItem VENDELA_KNIFE = new VendelaKnifeItem(new Item.Properties().stacksTo(16));
+    public static final VendelaKnifeItem VENDELA_KNIFE = new VendelaKnifeItem(new Item.Properties().stacksTo(1));
 
     public static void init() {
         Registry.register(BuiltInRegistries.ITEM, TimeGap.id("anchor"), ANCHOR);
