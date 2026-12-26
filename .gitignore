@@ -8,6 +8,7 @@ _backup/
 _archive/
 __pycache__/
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.class
 # 编辑器
 .idea/
