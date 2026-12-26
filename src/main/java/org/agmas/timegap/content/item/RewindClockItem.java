@@ -1,5 +1,6 @@
 package org.agmas.timegap.content.item;
 
+import io.wifi.starrailexpress.contract.combat.PlayerEliminationEvents;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.content.entity.PlayerBodyEntity;
 import io.wifi.starrailexpress.contract.match.MatchCheckpointApi;
@@ -59,7 +60,7 @@ public class RewindClockItem extends Item {
     private static final String TAG_CHECKPOINT = "tg_checkpoint";
 
     private record SavedPlayerLoadout(ListTag inventory, Map<ResourceLocation, ItemStack> extraSlots) {}
-    private record ClockSession(UUID checkpointId, Map<UUID, SavedPlayerLoadout> loadouts) {}
+    private record ClockSession(long expiresAt, Map<UUID, SavedPlayerLoadout> loadouts) {}
 
     private static final Map<UUID, ClockSession> SESSIONS = new ConcurrentHashMap<>();
 
@@ -144,7 +145,7 @@ public class RewindClockItem extends Item {
         if (!selfIn) {
             found.add(new VendelaRecordComponent.Snapshot(sp.getUUID(), sp.getX(), sp.getY(), sp.getZ(), sp.getYRot(), sp.getXRot()));
         }
-        SESSIONS.put(checkpointId, new ClockSession(checkpointId, loadouts));
+        SESSIONS.put(checkpointId, new ClockSession(level.getGameTime() + ACTIVE_TICKS, loadouts));
 
         CompoundTag root = new CompoundTag();
         root.putByte(TAG_ACTIVE, (byte) 1);
@@ -256,6 +257,13 @@ public class RewindClockItem extends Item {
     }
 
     public static void init() {
+        PlayerEliminationEvents.CAN_REVIVE_IN_ROLE.register(player -> {
+            for (ClockSession session : SESSIONS.values()) {
+                if (player.level().getGameTime() < session.expiresAt()
+                        && session.loadouts().containsKey(player.getUUID())) return true;
+            }
+            return false;
+        });
         // 死亡掉落白名单：SRE 默认只掉左轮等特定物品，倒走表需显式声明可掉落
         ShouldDropOnDeath.EVENT.register(stack -> stack.getItem() instanceof RewindClockItem);
         // SRE 死亡流程先复制背包进尸体容器、后才执行掉落置空，
