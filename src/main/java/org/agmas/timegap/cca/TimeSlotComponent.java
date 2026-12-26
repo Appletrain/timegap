@@ -35,18 +35,23 @@ public class TimeSlotComponent implements RoleComponent, org.ladysnake.cca.api.v
     public void serverTick() {
         if (player.level().isClientSide()) return;
         if (player.isRemoved() || !player.isAlive()) return;
-        dims[head] = player.level().dimension();
-        xs[head] = player.getX();
-        ys[head] = player.getY();
-        zs[head] = player.getZ();
-        yaws[head] = player.getYRot();
-        pitchs[head] = player.getXRot();
+        recordPosition(player.level().dimension(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+    }
+
+    void recordPosition(ResourceKey<Level> dimension, double x, double y, double z, float yaw, float pitch) {
+        dims[head] = dimension;
+        xs[head] = x;
+        ys[head] = y;
+        zs[head] = z;
+        yaws[head] = yaw;
+        pitchs[head] = pitch;
         head = (head + 1) % HISTORY_LENGTH;
         if (head == 0) filled = true;
     }
 
     /** 读取 5 秒前的位置；历史不足 5 秒时回到最早记录 */
     public Snapshot getSnapshot5s() {
+        if (!filled && head == 0) return null;
         int idx = filled ? head : 0;
         if (dims[idx] == null) return null;
         return new Snapshot(dims[idx], xs[idx], ys[idx], zs[idx], yaws[idx], pitchs[idx]);

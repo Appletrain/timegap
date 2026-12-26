@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -46,7 +46,11 @@ public class TimeSlotAbilityHandler {
     private static final ResourceLocation SKILL_ID = TimeGap.id("time_slot_rewind");
 
     /** 一次缓刑记录：killerId 为 null 表示无伤害来源 */
-    private record Pending(UUID victimId, UUID killerId, ResourceLocation reason, long startTick, long expireTick) {}
+    record Pending(UUID victimId, UUID killerId, ResourceLocation reason, long startTick, long expireTick) {
+        boolean endsOnDeath(UUID deadId) {
+            return deadId.equals(victimId) || deadId.equals(killerId);
+        }
+    }
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
@@ -120,42 +124,35 @@ public class TimeSlotAbilityHandler {
         return false; // 取消死亡
     }
 
-    /** 缓刑期间伤害来源一旦死亡，立即解除对应时隙玩家的缓刑（避免同 tick 即时复活漏判） */
+    /** 死亡即结束本条生命的缓刑，也解除死者作为伤害来源的其他缓刑，不能等到 tick 末再判断复活状态。 */
     private static void onPlayerDied(Player deadPlayer) {
         if (deadPlayer == null || PENDING.isEmpty()) return;
         UUID deadId = deadPlayer.getUUID();
-        Iterator<Pending> it = PENDING.values().iterator();
-        while (it.hasNext()) {
-            Pending p = it.next();
-            if (deadId.equals(p.killerId())) {
-                it.remove();
-                LOGGER.info("TimeSlot grace survived immediately for {} (killer {} died)", p.victimId(), deadId);
-            }
-        }
+        PENDING.values().removeIf(p -> p.endsOnDeath(deadId));
     }
 
     /** 每 tick 检查缓刑名单 */
     private static void tick(MinecraftServer server) {
         if (PENDING.isEmpty()) return;
         long now = server.getTickCount();
-        Iterator<Pending> it = PENDING.values().iterator();
-        while (it.hasNext()) {
-            Pending p = it.next();
+        // 补杀可同步触发死亡回调，删除其他待处理记录。只结算快照里仍然有效的同一条记录。
+        for (Pending p : List.copyOf(PENDING.values())) {
+            if (PENDING.get(p.victimId()) != p) continue;
             ServerPlayer victim = server.getPlayerList().getPlayer(p.victimId());
             if (victim == null || !GameUtils.isPlayerAliveAndSurvival(victim)) {
-                it.remove();
+                PENDING.remove(p.victimId());
                 continue;
             }
             ServerPlayer killer = p.killerId() == null ? null : server.getPlayerList().getPlayer(p.killerId());
             if (p.killerId() != null) {
                 if (killer == null || !GameUtils.isPlayerAliveAndSurvival(killer)) {
-                    it.remove(); // 来源已消除
+                    PENDING.remove(p.victimId()); // 来源已消除
                     LOGGER.info("TimeSlot grace survived for {}", victim.getGameProfile().getName());
                     continue;
                 }
             }
             if (now < p.expireTick()) continue;
-            it.remove();
+            PENDING.remove(p.victimId());
             GameUtils.killPlayer(victim, true, killer, p.reason(), false);
             LOGGER.info("TimeSlot grace expired for {}", victim.getGameProfile().getName());
         }
