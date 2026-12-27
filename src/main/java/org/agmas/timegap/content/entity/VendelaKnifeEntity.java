@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -268,8 +269,7 @@ public class VendelaKnifeEntity extends AbstractArrow {
                 ServerLevel serverLevel = serverPlayer.serverLevel();
                 serverLevel.sendParticles(ParticleTypes.CRIT, location.x, location.y + 1.25f, location.z, 10,
                         0.3, 0.3, 0.3, 0.15);
-                serverLevel.players().forEach(player -> serverLevel.playSound(player, location.x, location.y,
-                        location.z, SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0f, 1.0f));
+                playImpactSound(serverLevel, location, owner instanceof ServerPlayer shooter ? shooter : serverPlayer);
                 // 用原版飞刀的死亡原因：误杀惩罚只在白名单内结算，自定义 id 会被第一道门挡掉
                 ResourceLocation deathReason = org.agmas.timegap.logic.VendelaCheck.THROWING_KNIFE_HIT;
                 ServerPlayer killer = owner instanceof ServerPlayer sp ? sp : null;
@@ -282,6 +282,20 @@ public class VendelaKnifeEntity extends AbstractArrow {
                 TimeGap.LOGGER.info("[knife] kill hit, remove. target={}", serverPlayer.getName().getString());
                 this.remove(RemovalReason.KILLED);
             }
+        }
+    }
+
+    private static void playImpactSound(ServerLevel level, Vec3 hit, ServerPlayer source) {
+        // 首参是排除的播放者，SRE 同时用它判断私有音频。无主飞刀以被击中者为声源。
+        var sound = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.CHAIN_HIT);
+        long seed = level.getRandom().nextLong();
+        level.playSeededSound(source, hit.x, hit.y, hit.z, sound, SoundSource.PLAYERS, 1.0F, 1.0F, seed);
+
+        // 命中由服务端判定，声源的客户端没有预播。只给范围内被排除的本人补一份。
+        double range = SoundEvents.CHAIN_HIT.getRange(1.0F);
+        if (source.serverLevel() == level && source.distanceToSqr(hit) < range * range) {
+            source.connection.send(new ClientboundSoundPacket(sound, SoundSource.PLAYERS,
+                    hit.x, hit.y, hit.z, 1.0F, 1.0F, seed));
         }
     }
 
